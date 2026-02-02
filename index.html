@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Voting App</title>
+    <!-- Bootstrap CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+      crossorigin="anonymous"
+    />
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --naija-green: #008751;
+        --naija-light-green: #00b86b;
+        --naija-white: #ffffff;
+        --dark: #081c15;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+        min-height: 100vh;
+        margin: 0;
+        color: #f8f9fa;
+        background: linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.5)),
+          url('https://i.pinimg.com/736x/79/c1/6a/79c16a0d6b733061f74bb2c5e4689d66.jpg');
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        background-repeat: no-repeat;
+        position: relative;
+        overflow-x: hidden;
+      }
+
+      /* Subtle moving glow circles */
+      body::before,
+      body::after {
+        content: "";
+        position: fixed;
+        width: 420px;
+        height: 420px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(0, 184, 107, 0.22), transparent);
+        filter: blur(4px);
+        z-index: -1;
+        animation: floatGlow 16s ease-in-out infinite alternate;
+      }
+
+      body::before {
+        top: -90px;
+        left: -40px;
+      }
+
+      body::after {
+        bottom: -120px;
+        right: -20px;
+        animation-delay: 4s;
+      }
+
+      @keyframes floatGlow {
+        0% {
+          transform: translate3d(0, 0, 0) scale(1);
+          opacity: 0.7;
+        }
+        100% {
+          transform: translate3d(40px, -30px, 0) scale(1.08);
+          opacity: 0.4;
+        }
+      }
+
+      .glass-shell {
+        background: rgba(7, 33, 22, 0.82);
+        border-radius: 32px;
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        box-shadow: 0 24px 80px rgba(0, 0, 0, 0.75);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+      }
+
+      .gradient-border {
+        position: relative;
+        border-radius: 32px;
+        padding: 1px;
+        background: linear-gradient(
+          135deg,
+          rgba(0, 184, 107, 0.75),
+          rgba(255, 255, 255, 0.15),
+          rgba(0, 184, 107, 0.85)
+        );
+      }
+
+      .app-header {
+        text-align: center;
+        padding: 2.5rem 1.5rem 1.5rem;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .badge-pill {
+        background: rgba(0, 135, 81, 0.18);
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        padding: 0.4rem 0.9rem;
+        font-size: 0.78rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+      }
+
+      .badge-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        margin-right: 0.4rem;
+        background: linear-gradient(135deg, #ffffff, #00b86b);
+        box-shadow: 0 0 0 4px rgba(0, 184, 107, 0.3);
+      }
+
+      .display-title {
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        font-size: 2.6rem;
+        text-transform: uppercase;
+        margin-bottom: 0.75rem;
+        background: linear-gradient(
+          120deg,
+          #ffffff 5%,
+          #c5ffe3 35%,
+          #00b86b 60%,
+          #ffffff 90%
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        animation: slideFadeDown 1.1s ease-out both;
+      }
+
+      .display-subtitle {
+        max-width: 540px;
+        margin: 0 auto;
+        font-size: 0.95rem;
+        color: rgba(233, 250, 241, 0.88);
+        animation: fadeIn 1.4s ease-out both;
+      }
+
+      .naija-flag-pill {
+        margin-top: 1.25rem;
+        display: inline-flex;
+        align-items: center;
+        padding: 0.3rem 0.7rem;
+        border-radius: 999px;
+        background: rgba(2, 52, 33, 0.8);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        gap: 0.4rem;
+        font-size: 0.75rem;
+        color: rgba(232, 255, 243, 0.95);
+        animation: floatFlag 3s ease-in-out infinite;
+      }
+
+      .flag {
+        display: inline-flex;
+        width: 22px;
+        height: 14px;
+        border-radius: 2px;
+        overflow: hidden;
+        box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+      }
+
+      .flag span {
+        flex: 1;
+      }
+
+      .flag .green {
+        background: #008751;
+      }
+
+      .flag .white {
+        background: #ffffff;
+      }
+
+      @keyframes floatFlag {
+        0% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-3px);
+        }
+        100% {
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes slideFadeDown {
+        0% {
+          transform: translateY(-12px);
+          opacity: 0;
+        }
+        100% {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      @keyframes fadeIn {
+        0% {
+          opacity: 0;
+        }
+        100% {
+          opacity: 1;
+        }
+      }
+
+      .party-card {
+        background: radial-gradient(circle at top left, #06351f 0, #042116 34%, #020f0a 80%);
+        border-radius: 22px;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        box-shadow: 0 18px 55px rgba(0, 0, 0, 0.7);
+        transition: transform 0.35s ease, box-shadow 0.35s ease,
+          border-color 0.35s ease, background 0.35s ease;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .party-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          circle at top right,
+          rgba(0, 184, 107, 0.2),
+          transparent 60%
+        );
+        opacity: 0;
+        transition: opacity 0.4s ease;
+      }
+
+      .party-card:hover {
+        transform: translateY(-8px) translateZ(0) scale(1.02);
+        box-shadow: 0 26px 70px rgba(0, 0, 0, 0.85);
+        border-color: rgba(0, 184, 107, 0.7);
+      }
+
+      .party-card:hover::before {
+        opacity: 1;
+      }
+
+      .party-logo {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        color: #ffffff;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        box-shadow: 0 14px 35px rgba(0, 184, 107, 0.45);
+      }
+
+      .party-logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 50%;
+        display: block;
+      }
+
+      .party-logo-a {
+        background: linear-gradient(135deg, #00b86b, #00e67a);
+      }
+
+      .party-logo-b {
+        background: linear-gradient(135deg, #077248, #00b86b);
+      }
+
+      .party-name {
+        font-weight: 600;
+        font-size: 1.05rem;
+      }
+
+      .party-tagline {
+        font-size: 0.8rem;
+        color: rgba(220, 248, 233, 0.82);
+      }
+
+      .vote-count-label {
+        font-size: 0.7rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: rgba(221, 255, 236, 0.8);
+      }
+
+      .vote-count {
+        font-size: 2rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        color: #ffffff;
+        text-shadow: 0 0 16px rgba(0, 184, 107, 0.55);
+        animation: pulseCount 2.4s ease-in-out infinite;
+      }
+
+      @keyframes pulseCount {
+        0%,
+        100% {
+          transform: scale(1);
+          text-shadow: 0 0 16px rgba(0, 184, 107, 0.55);
+        }
+        50% {
+          transform: scale(1.04);
+          text-shadow: 0 0 26px rgba(0, 184, 107, 0.9);
+        }
+      }
+
+      .progress {
+        height: 0.4rem;
+        border-radius: 99px;
+        background-color: rgba(255, 255, 255, 0.08);
+        overflow: hidden;
+      }
+
+      .progress-bar {
+        background: linear-gradient(90deg, #00b86b, #00ff99);
+      }
+
+      .btn-vote {
+        border-radius: 999px;
+        border: none;
+        padding: 0.5rem 1.6rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        background: linear-gradient(135deg, #00b86b, #00e67a);
+        color: #03110a;
+        box-shadow: 0 16px 35px rgba(0, 184, 107, 0.7);
+        transition: transform 0.2s ease, box-shadow 0.2s ease,
+          background 0.2s ease;
+      }
+
+      .btn-vote span.icon {
+        display: inline-flex;
+        width: 20px;
+        height: 20px;
+        border-radius: 999px;
+        align-items: center;
+        justify-content: center;
+        background: rgba(3, 17, 10, 0.2);
+      }
+
+      .btn-vote:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 20px 40px rgba(0, 184, 107, 0.9);
+        background: linear-gradient(135deg, #00ff99, #00b86b);
+        color: #03110a;
+      }
+
+      .btn-vote:active {
+        transform: translateY(0);
+        box-shadow: 0 10px 24px rgba(0, 184, 107, 0.75);
+      }
+
+      .btn-vote:focus-visible {
+        outline: 2px solid #00ff99;
+        outline-offset: 2px;
+      }
+
+      .instruction-box {
+        border-radius: 18px;
+        border: 1px dashed rgba(255, 255, 255, 0.22);
+        background: rgba(1, 24, 15, 0.75);
+        padding: 1rem 1.25rem;
+        color: rgba(223, 252, 237, 0.95);
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .instruction-icon {
+        width: 30px;
+        height: 30px;
+        border-radius: 999px;
+        border: 1px solid rgba(0, 184, 107, 0.7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0, 184, 107, 0.15);
+        color: #aefdd5;
+        font-size: 0.9rem;
+      }
+
+      .instruction-highlight {
+        font-weight: 600;
+        color: #ffffff;
+      }
+
+      footer {
+        font-size: 0.75rem;
+        color: rgba(210, 244, 226, 0.8);
+      }
+
+      .footer-dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 999px;
+        margin: 0 0.35rem;
+        background: #00b86b;
+        display: inline-block;
+      }
+
+      @media (max-width: 991.98px) {
+        .display-title {
+          font-size: 2.15rem;
+        }
+        .glass-shell {
+          border-radius: 26px;
+        }
+      }
+
+      @media (max-width: 575.98px) {
+        .display-title {
+          font-size: 1.85rem;
+        }
+        .app-header {
+          padding-top: 2rem;
+        }
+        .party-card {
+          border-radius: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container py-4 py-md-5">
+      <div class="gradient-border">
+        <main class="glass-shell">
+          <header class="app-header">
+            <div class="badge-pill mb-2">
+              <span class="badge-dot"></span>
+              LIVE MOCK ELECTION
+            </div>
+            <h1 class="display-title">Voting App</h1>
+            <p class="display-subtitle">
+              Cast your support for your favourite party in this simple, elegant
+              Nigerian-themed voting experience. Fully responsive and powered by
+              modern HTML, CSS, and Bootstrap.
+            </p>
+            <div class="naija-flag-pill">
+              <span class="flag" aria-hidden="true">
+                <span class="green"></span>
+                <span class="white"></span>
+                <span class="green"></span>
+              </span>
+              <span>Naija to the world</span>
+            </div>
+          </header>
+
+          <section aria-label="Voting parties" class="px-3 px-md-4 pb-4 pb-md-5">
+            <div class="row g-3 g-md-4">
+              <!-- Party 1 - APC -->
+              <div class="col-12 col-md-6 col-lg-4">
+                <article class="party-card h-100 p-3 p-md-4">
+                  <div class="d-flex align-items-center mb-3">
+                    <div class="party-logo party-logo-a me-3">
+                      <img
+                        src="https://i.pinimg.com/1200x/f5/d9/47/f5d9473d93517fb112c88c35862406bf.jpg"
+                        alt="APC party logo"
+                        class="img-fluid"
+                        style="max-width: 100%; max-height: 100%; object-fit: contain"
+                      />
+                    </div>
+                    <div>
+                      <div class="party-name">All Progressives Congress (APC)</div>
+                      <div class="party-tagline">Renewed hope, renewed nation</div>
+                    </div>
+                  </div>
+
+                  <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <span class="vote-count-label">Current votes</span>
+                      <span class="small text-muted text-uppercase" style="font-size: 0.68rem"
+                        >Goal: 20</span
+                      >
+                    </div>
+                    <div class="vote-count">0</div>
+                    <div class="progress mt-2" aria-hidden="true">
+                      <div
+                        class="progress-bar"
+                        role="progressbar"
+                        style="width: 0%"
+                        aria-valuenow="0"
+                        aria-valuemin="0"
+                        aria-valuemax="20"
+                      ></div>
+                    </div>
+                  </div>
+
+                  <button class="btn-vote" type="button">
+                    <span class="icon">✓</span>
+                    Vote APC
+                  </button>
+                </article>
+              </div>
+
+              <!-- Party 2 - PDP -->
+              <div class="col-12 col-md-6 col-lg-4">
+                <article class="party-card h-100 p-3 p-md-4">
+                  <div class="d-flex align-items-center mb-3">
+                    <div class="party-logo party-logo-b me-3">
+                      <img
+                        src="https://logodix.com/logo/2153778.png"
+                        alt="PDP party logo"
+                        class="img-fluid"
+                        style="max-width: 100%; max-height: 100%; object-fit: contain"
+                      />
+                    </div>
+                    <div>
+                      <div class="party-name">Peoples Democratic Party (PDP)</div>
+                      <div class="party-tagline">Power to the people</div>
+                    </div>
+                  </div>
+
+                  <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <span class="vote-count-label">Current votes</span>
+                      <span class="small text-muted text-uppercase" style="font-size: 0.68rem"
+                        >Goal: 20</span
+                      >
+                    </div>
+                    <div class="vote-count">0</div>
+                    <div class="progress mt-2" aria-hidden="true">
+                      <div
+                        class="progress-bar"
+                        role="progressbar"
+                        style="width: 0%"
+                        aria-valuenow="0"
+                        aria-valuemin="0"
+                        aria-valuemax="20"
+                      ></div>
+                    </div>
+                  </div>
+
+                  <button class="btn-vote" type="button">
+                    <span class="icon">✓</span>
+                    Vote PDP
+                  </button>
+                </article>
+              </div>
+
+              <!-- Party 3 - ACCORD -->
+              <div class="col-12 col-md-6 col-lg-4">
+                <article class="party-card h-100 p-3 p-md-4">
+                  <div class="d-flex align-items-center mb-3">
+                    <div class="party-logo party-logo-a me-3">
+                      <img
+                        src="https://accordnational.com.ng/wp-content/uploads/2024/05/logo_big.png"
+                        alt="Accord party logo"
+                        class="img-fluid"
+                        style="max-width: 100%; max-height: 100%; object-fit: contain"
+                      />
+                    </div>
+                    <div>
+                      <div class="party-name">Accord Party (ACCORD)</div>
+                      <div class="party-tagline">Unity, peace and progress</div>
+                    </div>
+                  </div>
+
+                  <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <span class="vote-count-label">Current votes</span>
+                      <span class="small text-muted text-uppercase" style="font-size: 0.68rem"
+                        >Goal: 20</span
+                      >
+                    </div>
+                    <div class="vote-count">0</div>
+                    <div class="progress mt-2" aria-hidden="true">
+                      <div
+                        class="progress-bar"
+                        role="progressbar"
+                        style="width: 0%"
+                        aria-valuenow="0"
+                        aria-valuemin="0"
+                        aria-valuemax="20"
+                      ></div>
+                    </div>
+                  </div>
+
+                  <button class="btn-vote" type="button">
+                    <span class="icon">✓</span>
+                    Vote ACCORD
+                  </button>
+                </article>
+              </div>
+            </div>
+
+            <div class="mt-4 mt-md-5">
+              <div class="instruction-box">
+                <div class="instruction-icon">!</div>
+                <div>
+                  <span class="instruction-highlight">
+                    First party to reach 20 votes wins the election.
+                  </span>
+                  &nbsp;Click on your preferred party’s vote button repeatedly to simulate the
+                  outcome. Watch the green progress bar and glowing vote count as support grows.
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <footer class="px-3 px-md-4 pb-3 pb-md-4 text-center">
+            <span>Built with HTML, CSS &amp; Bootstrap</span>
+            <span class="footer-dot"></span>
+            <span>Responsive from mobile to desktop</span>
+          </footer>
+        </main>
+      </div>
+    </div>
+
+    <!-- Bootstrap JS (optional, for Bootstrap components only; no custom JS logic used) -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>
+
